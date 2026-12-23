@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Nhiệm vụ trọng tâm chuyển đổi số năm 2026 · Bài học trực tuyến</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    // Đặt giao diện sáng/tối trước khi vẽ để không bị nháy.
+    try {
+      const t = localStorage.getItem('theme');
+      document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch { /* giữ giao diện sáng */ }
+  </script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5.5v13L9.5 12z" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M15.500 5H18v14h-2.500zM5 5.5v13l9.500-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-4.9M5 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <span class="logo"><svg><use href="#i-play"/></svg></span>
+    <div class="title">
+      <p>Chuyển đổi số trong các cơ quan Đảng · Phần 2 <span class="chip">Demo</span></p>
+      <h1>Nhiệm vụ trọng tâm chuyển đổi số trong các cơ quan Đảng năm 2026</h1>
+    </div>
+    <div class="meter" title="Phần video bạn đã thực sự xem">
+      <div class="ring" id="ring"><span id="percent">0%</span></div>
+      <small>đã xem</small>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Đổi giao diện sáng tối"><svg><use href="#i-moon"/></svg></button>
+    <button class="btn" id="goQuiz" type="button">Làm bài ôn tập</button>
+  </header>
+
+  <main class="shell">
+    <div class="stage" id="stage" data-view="split">
+      <section class="video-card" aria-label="Video bài giảng">
+        <div class="video-box">
+          <div id="player"></div>
+          <p class="video-msg" id="videoMsg" role="status">Đang tải video…</p>
+        </div>
+      </section>
+
+      <section class="doc-card" aria-label="Tài liệu đi kèm">
+        <button class="slide" id="page" type="button" aria-label="Phóng to tài liệu"></button>
+        <span class="page-label" id="pageLabel" aria-live="polite"></span>
+        <button class="expand" id="expandBtn" type="button" aria-label="Phóng to tài liệu"><svg><use href="#i-expand"/></svg></button>
+      </section>
+    </div>
+
+    <section class="bar card" aria-label="Điều khiển bài học">
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Vị trí trong bài" aria-valuemin="0">
+        <span class="tip" id="tip" hidden></span>
+      </div>
+      <div class="controls">
+        <button class="icon-btn" id="prevBtn" type="button" aria-label="Chapter trước" title="Chapter trước ( [ )"><svg><use href="#i-prev"/></svg></button>
+        <button class="icon-btn" id="backBtn" type="button" aria-label="Lùi 10 giây" title="Lùi 10 giây (←)"><svg><use href="#i-back"/></svg></button>
+        <button class="play-btn" id="playBtn" type="button" aria-label="Phát" title="Phát / tạm dừng (phím cách)"><svg><use id="playIcon" href="#i-play"/></svg></button>
+        <button class="icon-btn" id="fwdBtn" type="button" aria-label="Tới 10 giây" title="Tới 10 giây (→)"><svg><use href="#i-fwd"/></svg></button>
+        <button class="icon-btn" id="nextBtn" type="button" aria-label="Chapter sau" title="Chapter sau ( ] )"><svg><use href="#i-next"/></svg></button>
+        <div class="now">
+          <strong id="chapterNow"></strong>
+          <span><b id="timeNow">00:00</b> / <span id="timeTotal"></span></span>
+        </div>
+        <div class="segmented" id="views" role="group" aria-label="Bố cục">
+          <button type="button" data-view="video">Video lớn</button>
+          <button type="button" data-view="split">Song song</button>
+          <button type="button" data-view="doc">Slide lớn</button>
+        </div>
+      </div>
+      <p class="done" id="doneBanner" hidden><svg><use href="#i-check"/></svg> Bạn đã đến cuối video. <button type="button" class="text-btn" data-go="quiz">Làm bài ôn tập →</button></p>
+    </section>
+
+    <aside class="side card">
+      <div class="tabs" role="tablist" data-group="side">
+        <button type="button" role="tab" data-tab="chapters" aria-selected="true">Nội dung bài</button>
+        <button type="button" role="tab" data-tab="notes" aria-selected="false">Ghi chú <span class="count" id="noteCount"></span></button>
+      </div>
+      <div class="side-body" data-panel="chapters">
+        <ol class="chapters" id="chapters"></ol>
+      </div>
+      <div class="side-body" data-panel="notes" hidden>
+        <form id="noteForm">
+          <textarea id="noteInput" rows="3" placeholder="Ghi lại điều cần nhớ…" aria-label="Nội dung ghi chú"></textarea>
+          <button class="btn wide" type="submit">Lưu tại <span id="noteTime">00:00</span></button>
+        </form>
+        <ul class="notes" id="noteList"></ul>
+      </div>
+    </aside>
+
+    <section class="more card" id="more">
+      <div class="tabs" role="tablist" data-group="more">
+        <button type="button" role="tab" data-tab="learn" aria-selected="true">Kiến thức</button>
+        <button type="button" role="tab" data-tab="doc" aria-selected="false">Tài liệu</button>
+        <button type="button" role="tab" data-tab="about" aria-selected="false">Tổng quan</button>
+        <button type="button" role="tab" data-tab="quiz" aria-selected="false">Bài ôn tập</button>
+      </div>
+
+      <div class="panel" data-panel="learn">
+        <div class="panel-head">
+          <h2 id="learnTitle"></h2>
+          <button class="text-btn" id="allBtn" type="button" aria-pressed="false">Xem tất cả chapter</button>
+        </div>
+        <div id="learn"></div>
+      </div>
+
+      <div class="panel" data-panel="doc" hidden>
+        <div class="doc-tools">
+          <div class="segmented" id="docMode" role="group" aria-label="Phạm vi tài liệu">
+            <button type="button" data-mode="chapter" aria-pressed="true">Theo chapter đang phát</button>
+            <button type="button" data-mode="full" aria-pressed="false">Toàn văn</button>
+          </div>
+          <select id="docToc" aria-label="Đi tới mục"></select>
+          <input id="docSearch" type="search" placeholder="Tìm trong tài liệu…" aria-label="Tìm trong tài liệu">
+          <a class="btn ghost" href="assets/docs/tai-lieu-cds-tphcm.docx" download>Tải file Word</a>
+        </div>
+        <p class="muted" id="docStatus" role="status"></p>
+        <article class="doc-text" id="docText" tabindex="0"></article>
+      </div>
+
+      <div class="panel" data-panel="about" hidden>
+        <h2>Mục tiêu học tập</h2>
+        <ol class="objectives" id="objectives"></ol>
+        <ul class="facts"><li><b id="totalMinutes"></b>phút video</li><li><b>5</b>chapter</li><li><b>5</b>trang tài liệu</li><li><b id="totalQuestions"></b>câu ôn tập</li></ul>
+        <h3>Phím tắt</h3>
+        <p class="keys"><kbd>Space</kbd> phát/dừng <kbd>←</kbd><kbd>→</kbd> tua 10 giây <kbd>[</kbd><kbd>]</kbd> đổi chapter <kbd>S</kbd> phóng to slide</p>
+        <p class="muted">Tiến độ, ghi chú và câu trả lời chỉ lưu trên trình duyệt này. Nội dung cần đơn vị đào tạo phê duyệt trước khi dùng chính thức.</p>
+        <button class="text-btn" id="resetBtn" type="button">Đặt lại tiến độ xem</button>
+      </div>
+
+      <div class="panel" data-panel="quiz" hidden>
+        <div id="quiz"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toastText"></span>
+    <button type="button" class="text-btn" id="restartBtn">Xem từ đầu</button>
+    <button type="button" class="icon-btn" id="toastClose" aria-label="Đóng"><svg><use href="#i-close"/></svg></button>
+  </div>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Tài liệu phóng to">
+    <div class="lb-head">
+      <strong id="lbLabel"></strong>
+      <button type="button" class="text-btn" id="lbSync" hidden>Về trang đang phát</button>
+      <button type="button" class="icon-btn" id="lbClose" aria-label="Đóng"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="lb-body" id="lbBody"></div>
+    <div class="lb-foot">
+      <button type="button" class="btn ghost" id="lbPrev">← Trang trước</button>
+      <button type="button" class="btn ghost" id="lbNext">Trang sau →</button>
+    </div>
+  </dialog>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/doc.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
