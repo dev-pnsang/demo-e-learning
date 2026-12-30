@@ -99,6 +99,79 @@
     renderDoc();
   }
 
+  /* ---------- Câu hỏi chèn trong clip ---------- */
+  // Rút câu một lần rồi lưu lại, để tải lại trang không bị đổi câu; đặt lại tiến độ thì rút mới.
+  function drawPlan() {
+    const plan = chapters.map((c) => {
+      const pool = [...c.checkPool];
+      const count = Math.min(2 + Math.floor(Math.random() * 2), pool.length);
+      return Array.from({ length: count }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    });
+    store.set('checkPlan', plan);
+    return plan;
+  }
+
+  // Rải đều trong clip, câu cuối cách hết clip 4 giây.
+  const buildChecks = (plan) => chapters.flatMap((c, i) => plan[i].map((question, n) => {
+    const at = Math.round((c.seconds * (n + 1)) / plan[i].length) - 4;
+    return { question, chapter: i, n, of: plan[i].length, t: c.start + at, item: LESSON.quiz[question - 1] };
+  }));
+
+  const saved = store.get('checkPlan', null);
+  const valid = saved?.length === chapters.length && saved.every((list, i) => list.every((q) => chapters[i].checkPool.includes(q)));
+  let checks = buildChecks(valid ? saved : drawPlan());
+  let checkAnswers = store.get('checks2', {});
+  let asking = null;
+  const skipped = new Set(); // đã bấm "Bỏ qua" thì không hỏi lại trong lần mở trang này
+  const isDue = (k) => !(k.question in checkAnswers) && !skipped.has(k.question);
+
+  function renderMarks() {
+    $$('.mark').forEach((el) => el.remove());
+    $('track').insertAdjacentHTML('beforeend', checks.map((k) =>
+      `<span class="mark${k.question in checkAnswers ? ' done' : ''}" style="left:${(k.t / duration) * 100}%" aria-hidden="true"></span>`).join(''));
+  }
+
+  function closeCheck() {
+    asking = null;
+    $('check').hidden = true;
+  }
+
+  // then: việc cần làm sau khi học viên bấm tiếp tục.
+  function ask(k, then) {
+    asking = { ...k, then };
+    if (ready) player.pauseVideo();
+    showPlaying(false);
+    $('check').innerHTML = `<div class="check-box">
+      <p class="q-topic">Câu hỏi kiểm tra ${k.n + 1}/${k.of} · Chapter ${k.chapter + 1}</p>
+      <h3 id="checkTitle">${esc(k.item.q)}</h3>
+      ${k.item.options.map((o, n) => `<button type="button" class="check-option" data-choice="${n}"><b>${'ABC'[n]}</b>${esc(o)}</button>`).join('')}
+      <p class="check-note" role="status"></p>
+      <button type="button" class="text-btn" data-continue>Bỏ qua</button>
+    </div>`;
+    $('check').hidden = false;
+    $('check').querySelector('button').focus({ preventScroll: true });
+  }
+
+  function answerCheck(choice) {
+    const { item, question } = asking;
+    checkAnswers = { ...checkAnswers, [question]: choice };
+    store.set('checks2', checkAnswers);
+    $$('.check-option').forEach((el, n) => {
+      el.disabled = true;
+      if (n === choice) el.classList.add('chosen');
+      if (item.answer === null) return;
+      if (n === item.answer) el.classList.add('right');
+      else if (n === choice) el.classList.add('wrong');
+    });
+    const note = item.answer === null ? 'Đã ghi nhận câu trả lời.' : choice === item.answer ? 'Chính xác.' : 'Chưa đúng.';
+    $('check').querySelector('.check-note').textContent = note;
+    const next = $('check').querySelector('[data-continue]');
+    next.textContent = 'Tiếp tục xem →';
+    next.className = 'btn';
+    next.focus({ preventScroll: true });
+    renderMarks();
+  }
+
   /* ---------- Slide ---------- */
   const slideHtml = (i) => {
     const c = chapters[i];
@@ -192,6 +265,11 @@
       store.set('watched2', [...watched]);
     }
     render();
+    // Chỉ hỏi khi video tự chạy qua mốc, không hỏi khi người học tua.
+    if (playing && !asking) {
+      const hit = checks.find((k) => isDue(k) && before < k.t && position >= k.t);
+      if (hit) ask(hit, () => player.playVideo());
+    }
   }
 
   /* ---------- Trình phát YouTube: một player, đổi video theo chapter ---------- */
@@ -232,7 +310,15 @@
     // Sự kiện muộn của video trước khi đã chuyển chapter thì bỏ qua.
     if (e.data !== window.YT.PlayerState.ENDED || player.getVideoData().video_id !== chapters[loaded].video) return;
     setPosition(chapters[loaded].end, true);
-    if (loaded < chapters.length - 1) playAt(chapters[loaded + 1].start);
+    const goNext = () => { if (loaded < chapters.length - 1) seek(chapters[loaded + 1].start); };
+    // Còn câu chưa hỏi (người học tua qua mốc) thì hỏi lần lượt trước khi sang chapter sau.
+    const finish = () => {
+      const missed = checks.find((k) => k.chapter === loaded && isDue(k));
+      if (missed) ask(missed, finish);
+      else goNext();
+    };
+    if (asking) asking.then = finish;
+    else finish();
   }
 
   function createPlayer() {
@@ -240,7 +326,8 @@
     const resume = position >= duration - 1 ? 0 : position - chapters[loaded].start;
     player = new window.YT.Player('player', {
       videoId: chapters[loaded].video,
-      playerVars: { rel: 0, playsinline: 1, start: Math.floor(resume) },
+      // fs: 0 vì toàn màn hình của YouTube sẽ che mất câu hỏi; dùng nút toàn màn hình của trang.
+      playerVars: { rel: 0, playsinline: 1, fs: 0, start: Math.floor(resume) },
       events: {
         onReady: () => {
           ready = true;
@@ -269,7 +356,7 @@
   }, 250);
 
   function togglePlay() {
-    if (!ready) return;
+    if (!ready || asking) return;
     if (player.getPlayerState() === window.YT.PlayerState.PLAYING) return player.pauseVideo();
     if (position >= duration || chapterAt(position) !== loaded) return seek(position >= duration ? 0 : position);
     player.playVideo();
@@ -277,6 +364,7 @@
 
   function seek(t) {
     const target = Math.min(Math.max(t, 0), duration);
+    closeCheck();
     if (ready) playAt(target);
     $('toast').hidden = true;
     setPosition(target);
@@ -301,6 +389,8 @@
   $('track').insertAdjacentHTML('afterbegin', chapters.map((c, i) =>
     `<span class="seg" style="left:${(c.start / duration) * 100}%;width:calc(${(c.seconds / duration) * 100}% - 3px)"><i></i></span>`,
   ).join(''));
+
+  renderMarks();
 
   const timeAt = (e) => {
     const box = $('track').getBoundingClientRect();
@@ -375,6 +465,12 @@
 
   $('resetBtn').addEventListener('click', () => {
     if (ready) player.pauseVideo();
+    closeCheck();
+    skipped.clear();
+    checkAnswers = {};
+    store.set('checks2', checkAnswers);
+    checks = buildChecks(drawPlan());
+    renderMarks();
     watched.clear();
     completed = false;
     store.set('completed2', false);
@@ -385,6 +481,20 @@
     }
     setPosition(0);
   });
+
+  $('check').addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (!button || !asking) return;
+    if (button.dataset.choice !== undefined) return answerCheck(Number(button.dataset.choice));
+    const { then, question } = asking;
+    skipped.add(question);
+    closeCheck();
+    then();
+  });
+
+  const videoBox = document.querySelector('.video-box');
+  $('fullBtn').hidden = !videoBox.requestFullscreen; // iPhone không hỗ trợ
+  $('fullBtn').addEventListener('click', () => videoBox.requestFullscreen());
 
   /* ---------- Ghi chú ---------- */
   let notes = store.get('notes', []);

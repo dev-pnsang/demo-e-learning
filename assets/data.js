@@ -6,11 +6,12 @@ window.CONFIG = {
 };
 
 // Mỗi chapter là một video YouTube; seconds là thời lượng thật của video đó.
+// checkPool: số câu (trong quiz) đúng chủ đề chapter; mỗi clip rút ngẫu nhiên 2–3 câu để hỏi.
 window.LESSON = {
   id: 'phan-2-nhiem-vu-trong-tam-2026',
   chapters: [
     {
-      title: 'Giới thiệu nhiệm vụ trọng tâm', video: 'qfQJZq2gTYI', seconds: 209, page: 23,
+      title: 'Giới thiệu nhiệm vụ trọng tâm', video: 'qfQJZq2gTYI', seconds: 209, checkPool: [1, 2, 6, 8], page: 23,
       sections: [{
         heading: 'Mở đầu Phần 2',
         items: [
@@ -24,7 +25,7 @@ window.LESSON = {
       lead: 'Trong Phần 2, chúng ta cùng tìm hiểu các nhiệm vụ trọng tâm chuyển đổi số trong các cơ quan Đảng năm 2026. Nội dung được triển khai theo các nhóm nhiệm vụ, từ xây dựng năng lực và thể chế, phát triển hạ tầng và nền tảng số, đến dữ liệu, an ninh mạng, nguồn nhân lực và sử dụng hiệu quả nguồn lực đầu tư.',
     },
     {
-      title: 'Năng lực, thể chế, hạ tầng số', video: 'fV2bXnvcpn0', seconds: 211, page: 24,
+      title: 'Năng lực, thể chế, hạ tầng số', video: 'fV2bXnvcpn0', seconds: 211, checkPool: [9, 19, 25], page: 24,
       sections: [
         {
           heading: '2.1. Nhận thức và năng lực số',
@@ -58,7 +59,7 @@ window.LESSON = {
       ],
     },
     {
-      title: 'Nền tảng số, ứng dụng số', video: 'dd9i77iRrEU', seconds: 161, page: 25,
+      title: 'Nền tảng số, ứng dụng số', video: 'dd9i77iRrEU', seconds: 161, checkPool: [5, 7, 16, 18], page: 25,
       sections: [
         {
           heading: '2.4. Hoàn thiện hệ thống điều hành và nền tảng định danh',
@@ -78,7 +79,7 @@ window.LESSON = {
       ],
     },
     {
-      title: 'Dữ liệu số, an ninh mạng', video: 'O39XXcddIBA', seconds: 50, page: 26,
+      title: 'Dữ liệu số, an ninh mạng', video: 'O39XXcddIBA', seconds: 50, checkPool: [3, 10, 14, 15, 20], page: 26,
       sections: [
         {
           heading: '2.5. Phát triển dữ liệu số và cải cách',
@@ -103,7 +104,7 @@ window.LESSON = {
       ],
     },
     {
-      title: 'Nhân lực số, chống lãng phí', video: 'lCW6TMTVvas', seconds: 30, page: 27,
+      title: 'Nhân lực số, chống lãng phí', video: 'lCW6TMTVvas', seconds: 30, checkPool: [12, 22, 24], page: 27,
       sections: [
         {
           heading: '2.7. Đào tạo toàn diện',

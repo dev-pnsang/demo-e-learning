@@ -51,6 +51,7 @@
         <div class="video-box">
           <div id="player"></div>
           <p class="video-msg" id="videoMsg" role="status">Đang tải video…</p>
+          <div class="check" id="check" role="dialog" aria-labelledby="checkTitle" hidden></div>
         </div>
       </section>
 
@@ -75,6 +76,7 @@
           <strong id="chapterNow"></strong>
           <span><b id="timeNow">00:00</b> / <span id="timeTotal"></span></span>
         </div>
+        <button class="icon-btn" id="fullBtn" type="button" aria-label="Toàn màn hình video" title="Toàn màn hình video"><svg><use href="#i-expand"/></svg></button>
         <div class="segmented" id="views" role="group" aria-label="Bố cục">
           <button type="button" data-view="video">Video lớn</button>
           <button type="button" data-view="split">Song song</button>

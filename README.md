@@ -15,6 +15,11 @@ thành một dòng thời gian, hết chapter tự phát chapter sau. Đổi vid
 Tổng thời lượng hiện là 11:01. Kịch bản ghi 13:00: các đoạn chuyển tiếp không có trong video,
 và video chapter 5 dài 30 giây (kịch bản: 60 giây).
 
+## Câu hỏi trong clip
+
+Mỗi clip rút ngẫu nhiên 2–3 câu từ `checkPool` của chapter (`assets/data.js`), rải đều trong clip.
+Bộ câu được giữ đến khi đặt lại tiến độ. Tua qua mốc thì câu hỏi hiện khi hết clip. Đổi chapter giữa chừng thì không hỏi.
+
 ## Tài liệu tập huấn
 
 Thẻ "Tài liệu" hiển thị `assets/doc.js`, trích tự động từ `assets/docs/tai-lieu-cds-tphcm.docx`.

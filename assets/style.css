@@ -134,6 +134,25 @@ textarea { width: 100%; resize: vertical; background: var(--soft); border: 1px s
 kbd { font: 600 12px ui-monospace, monospace; background: var(--soft); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; margin: 0 3px 0 8px; }
 #resetBtn { margin-right: 16px; }
 
+/* Câu hỏi chèn trong clip */
+.check { position: absolute; inset: 0; z-index: 3; display: flex; overflow: auto; padding: 10px; background: rgb(9 11 16 / .88); }
+.check-box { margin: auto; width: 100%; max-width: 560px; background: var(--card); color: var(--ink); border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.45; }
+.check h3 { font-size: 14px; margin: 2px 0 8px; }
+.check-option { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 5px 8px; margin-bottom: 5px; }
+.check-option:disabled { opacity: 1; }
+.check-option:hover:not(:disabled) { background: var(--soft); }
+.check-option b { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: var(--soft); flex: none; }
+.check-option.chosen { border-color: var(--accent); background: var(--accent-soft); }
+.check-option.right { border-color: var(--ok); background: var(--ok-soft); }
+.check-note { font-weight: 600; color: var(--muted); margin: 4px 0; }
+.check-note:empty { display: none; }
+.check .btn { padding: 6px 14px; }
+.video-box:fullscreen { border-radius: 0; aspect-ratio: auto; }
+.video-box:fullscreen .check-box { font-size: 17px; max-width: 760px; }
+.video-box:fullscreen .check h3 { font-size: 20px; }
+.mark { position: absolute; top: 4px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #f5a524; border: 2px solid var(--card); pointer-events: none; }
+.mark.done { background: var(--ok); }
+
 /* Tài liệu tập huấn */
 .doc-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .doc-tools input, .doc-tools select { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 13px; min-width: 0; }
@@ -196,6 +215,9 @@ mark { background: #ffe58a; color: #111827; border-radius: 3px; }
   .chapters { grid-template-columns: minmax(0, 1fr); }
   .video-card { position: sticky; top: var(--top); z-index: 10; margin: 0 -12px; background: var(--bg); }
   .video-box { border-radius: 0; }
+  /* Khung video trên điện thoại quá thấp nên câu hỏi phủ cả màn hình. */
+  .video-card:has(.check:not([hidden])) { z-index: 25; }
+  .check { position: fixed; z-index: 25; }
   .meter small, #goQuiz { display: none; }
 }
 @media (max-width: 520px) {
